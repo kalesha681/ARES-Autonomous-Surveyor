@@ -1,0 +1,65 @@
+# ─── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ─── Virtual Environments ─────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ─── TensorRT / GPU Compiled Engines ──────────────────────────────────────────
+# Never commit compiled TRT engines — they are GPU-architecture-specific.
+# Rebuild from ONNX on each target device.
+*.trt
+*.plan
+*.engine
+
+# ─── ONNX Model Files ─────────────────────────────────────────────────────────
+# Large binary model files — store externally (Git LFS or release assets).
+*.onnx
+*.onnx.data
+
+# ─── Binary Blobs ─────────────────────────────────────────────────────────────
+# mavlink2rest is a pre-compiled binary (~40 MB). Download from the releases page.
+base_station/mavlink2rest
+
+# Video packet captures — for debugging only, not source code
+*.pcap
+
+# Keep documentation figures (intentionally committed assets)
+!docs/figures/
+
+# ─── Runtime-Generated Data ───────────────────────────────────────────────────
+# These directories are populated during a live mission run.
+base_station/detected/
+base_station/debug_vision/
+base_station/recordings/
+base_station/logs/
+drone/logs/
+
+# Shared memory / temp files
+*.tmp
+*.log
+
+# AI results and telemetry written at runtime
+full_drone_status.json
+drone_status.txt
+battery_status.txt
+
+# ─── Arduino / Serial state ───────────────────────────────────────────────────
+base_station/arduino_data.json
+
+# ─── Editors & IDEs ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

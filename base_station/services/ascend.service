@@ -1,0 +1,19 @@
+[Unit]
+Description=ASCEND UAV Base Station & Vision Pipeline Service
+After=network.target network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/rgukt/Music/ASCEND
+Environment="HOME=/home/rgukt"
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/rgukt/.local/bin"
+ExecStart=/bin/bash /home/rgukt/Music/ASCEND/main.sh
+ExecStop=/bin/bash -c 'killall -9 python3 mavlink2rest gst-launch-1.0 2>/dev/null || true'
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

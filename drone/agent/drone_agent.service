@@ -1,0 +1,18 @@
+[Unit]
+Description=ASCEND Drone Agent (listens for start/stop commands from base station)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=raalab
+WorkingDirectory=/home/raalab/ASCEND
+ExecStart=/usr/bin/python3 /home/raalab/ASCEND/drone_agent.py
+Restart=always
+RestartSec=2
+
+# Needed because start_drone.sh calls "sudo killall" / "sudo systemctl restart"
+# Easiest fix: add a sudoers NOPASSWD rule for these specific commands (see notes below)
+
+[Install]
+WantedBy=multi-user.target

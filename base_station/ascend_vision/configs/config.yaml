@@ -1,0 +1,43 @@
+# ascend_vision/configs/config.yaml
+# Production Configuration
+# Engine: MobileNetV3-Small + FPN (FP16, ~7.5MB, 30+ FPS on Orin Nano)
+
+model:
+  engine_path: "ascend_vision/model/mobilenet_fpn_p456_fp16.trt"
+  patch_size: 14
+  live_infer_width: 1274   # Closest multiple of 14 to 1280
+  live_infer_height: 714   # Closest multiple of 14 to 720
+
+matching:
+  similarity_threshold: 0.30   # Absolute minimum cosine similarity to consider a match
+  margin_threshold: 0.05       # best_score - second_best must exceed this
+  nms_iou_threshold: 0.30      # Prevents overlapping bounding boxes
+  fpn_weights:                  # Fusion weights for multi-scale pyramid matching
+    p4: 0.50                    # High-res texture (most important for small features)
+    p5: 0.30                    # Mid-res shape
+    p6: 0.20                    # Low-res context
+
+tracking:
+  temporal_patience: 3          # Frames to wait before declaring feature 'lost'
+
+reference:
+  upscale_size: 224             # Upscale 64x64 seeds to 224x224 (native TRT inference)
+  num_augmentations: 4          # 1=original, 2=+hflip, 4=+vflip+rot180
+
+camera:
+  fov_horizontal_deg: 87.0     # Intel RealSense D455 H-FOV
+  fov_vertical_deg: 58.0       # Intel RealSense D455 V-FOV
+
+telemetry:
+  arena_size_m:
+    x: 35.0
+    y: 25.0
+  optical_flow_scale_factor:
+    x: 1
+    y: 1
+    z: -1.0
+
+
+
+
+

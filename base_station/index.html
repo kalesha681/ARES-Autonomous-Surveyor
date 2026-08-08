@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARES — Ground Control Station</title>
+    <script src="chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --surface-0: #0b0f19;
+            --surface-1: #151b2c;
+            --surface-2: #1d263b;
+            --surface-3: #26324e;
+            --border-subtle: rgba(255, 255, 255, 0.05);
+            --border-default: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.15);
+            --accent: #2979ff;
+            --accent-dim: rgba(41, 121, 255, 0.15);
+            --ok: #00e676;
+            --warn: #ffab00;
+            --err: #ff5252;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --panel-pad: 16px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-theme {
+            --surface-0: #f8fafc;
+            --surface-1: #ffffff;
+            --surface-2: #f1f5f9;
+            --surface-3: #e2e8f0;
+            --border-subtle: rgba(15, 23, 42, 0.04);
+            --border-default: rgba(15, 23, 42, 0.08);
+            --border-strong: rgba(15, 23, 42, 0.12);
+            --accent: #1d4ed8;
+            --accent-dim: rgba(29, 78, 216, 0.12);
+            --ok: #15803d;
+            --warn: #b45309;
+            --err: #b91c1c;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-tertiary: #64748b;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* CHANGED: Using fast, built-in system fonts so it loads instantly offline */
+        html,
+        body {
+            height: 100%;
+            background: var(--surface-0);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 13px;
+            overflow: hidden;
+        }
+
+        .mono {
+            font-family: ui-monospace, 'Cascadia Code', monospace;
+        }
+
+        .app {
+            display: grid;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: var(--surface-1);
+            border-bottom: 1px solid var(--border-strong);
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
+            border: 1.5px solid var(--accent);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-dim);
+        }
+
+        .brand-name {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--text-tertiary);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 60% 40%;
+            gap: 16px;
+            background: var(--surface-0);
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .telemetry-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto 1fr 1fr auto;
+            gap: 16px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .video-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel {
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .panel:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent);
+        }
+
+        .ph {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--panel-pad);
+            height: 36px;
+            border-bottom: 1px solid var(--border-strong);
+            background: var(--surface-2);
+        }
+
+        .ph-title {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .violet-title {
+            color: violet !important;
+        }
+
+        body.light-theme .violet-title {
+            color: darkviolet !important;
+        }
+
+        .yellow-title {
+            color: yellow !important;
+        }
+
+        body.light-theme .yellow-title {
+            color: #b58900 !important;
+        }
+
+        .pb {
+            flex: 1;
+            padding: var(--panel-pad);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            gap: 12px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .data-label {
+            font-size: 9px;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        body.light-theme .data-label {
+            color: var(--text-primary);
+        }
+
+        .data-val {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .chart-canvas-wrap {
+            flex: 1;
+            position: relative;
+            min-height: 100px;
+            width: 100%;
+        }
+
+        .batt-big {
+            font-size: 40px;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .batt-bar-wrap {
+            height: 6px;
+            background: var(--surface-3);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .batt-bar-fill {
+            height: 100%;
+            background: var(--ok);
+            transition: width 0.3s;
+        }
+
+        .video-wrap {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .v-hud-top {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .v-hud-badge {
+            background: rgba(10, 14, 20, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 10px;
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .rec-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--err);
+            animation: blink 1s infinite;
+        }
+
+        .console-text {
+            font-size: 12px;
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 6px;
+            border-left: 2px solid transparent;
+            padding-left: 8px;
+        }
+
+        .console-text span.ts {
+            color: var(--accent);
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .console-text:last-child {
+            border-left-color: var(--accent);
+            background: rgba(41, 121, 255, 0.05);
+        }
+
+        .launch-btn {
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(41, 121, 255, 0.2);
+            transition: all 0.2s ease;
+            min-height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .launch-btn:hover {
+            background: #1a6dff;
+            border-color: #1a6dff;
+            box-shadow: 0 4px 8px rgba(41, 121, 255, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .launch-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(41, 121, 255, 0.15);
+        }
+
+        .launch-btn:disabled {
+            background: var(--surface-3);
+            border-color: var(--border-default);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.8;
+        }
+
+        .script-output {
+            flex: 1;
+            min-height: 120px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--surface-0);
+            border: 1px solid var(--border-subtle);
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .statusbar {
+            display: flex;
+            align-items: center;
+            background: var(--surface-1);
+            border-top: 1px solid var(--border-strong);
+            padding: 0 16px;
+            gap: 16px;
+            height: 36px;
+        }
+
+        .sb-label {
+            font-size: 9px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+        }
+
+        .sb-val {
+            font-size: 11px;
+        }
+
+        .sb-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-tertiary);
+        }
+
+        .sb-dot.active {
+            background: var(--ok);
+            box-shadow: 0 0 6px var(--ok);
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.3
+            }
+        }
+
+        /* When armed/docked is active, enable page scrolling */
+        body.docked-active {
+            overflow-y: auto !important;
+        }
+
+        body.docked-active .app {
+            height: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.docked-active .main-grid {
+            height: calc(100vh - 92px);
+            flex-shrink: 0;
+        }
+
+        body.docked-active .topbar {
+            flex-shrink: 0;
+        }
+
+        .docking-dashboard {
+            display: none;
+            flex-direction: column;
+            background: var(--surface-0);
+            border-top: 1.5px solid var(--accent);
+            padding: 40px;
+            gap: 24px;
+            box-sizing: border-box;
+            min-height: calc(100vh - 36px);
+        }
+
+        body.docked-active .docking-dashboard {
+            display: flex;
+        }
+
+        .docking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 16px;
+        }
+
+        .docking-title-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .docking-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .docking-subtitle {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .docking-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .docking-stat-card {
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 10px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 140px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .docking-stat-label {
+            font-size: 9px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .docking-stat-val {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* 3x3 Table Layout */
+        .docking-table-wrap {
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .docking-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .docking-table th {
+            background: var(--surface-2);
+            padding: 14px 20px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        .docking-table td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-strong);
+            vertical-align: middle;
+        }
+
+        .docking-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .docking-table tr:hover {
+            background: var(--surface-2);
+        }
+
+        /* Image presentation styles */
+        .image-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-container {
+            width: 100%;
+            background: #000;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .seed-img {
+            width: 100%;
+            max-width: 240px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .detected-img {
+            width: 100%;
+            max-width: 240px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .image-container:hover img {
+            transform: scale(1.08);
+        }
+
+        .image-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Coordinates Column styling */
+        .coords-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .coords-val-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coords-val {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .action-btn {
+            background: var(--surface-3);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Notification badge inside cell */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.matched {
+            background: rgba(0, 230, 118, 0.1);
+            color: var(--ok);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 171, 0, 0.1);
+            color: var(--warn);
+            border: 1px solid rgba(255, 171, 0, 0.2);
+        }
+
+        /* Simulation control panel styling */
+        .sim-controls-panel {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            padding: 4px 10px;
+        }
+
+        .sim-title {
+            font-size: 9px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .sim-btn {
+            background: var(--surface-3);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .sim-btn:hover {
+            background: var(--surface-2);
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .sim-btn.see-results-btn {
+            border-color: var(--ok);
+            color: var(--ok);
+            background: rgba(0, 230, 118, 0.05);
+        }
+
+        .sim-btn.see-results-btn:hover {
+            background: var(--ok);
+            color: #ffffff;
+            border-color: var(--ok);
+            transform: translateY(-1px);
+        }
+
+        .sim-btn.hide-results-btn {
+            border-color: var(--err);
+            color: var(--err);
+            background: rgba(255, 82, 82, 0.05);
+        }
+
+        .sim-btn.hide-results-btn:hover {
+            background: var(--err);
+            color: #ffffff;
+            border-color: var(--err);
+            transform: translateY(-1px);
+        }
+
+        /* Modal for Fullscreen Image View */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 12, 0.95);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-content {
+            max-width: 80%;
+            max-height: 80%;
+            border: 2.5px solid var(--border-strong);
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-caption {
+            font-family: ui-monospace, monospace;
+            color: var(--text-primary);
+            font-size: 14px;
+            letter-spacing: 0.05em;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 28px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+        <header class="topbar"
+            style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%;">
+            <div style="justify-self: start; display: flex; align-items: center;">
+                <div class="brand-name mono"
+                    style="font-size: 16px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">
+                    ARES
+                </div>
+            </div>
+
+            <div style="justify-self: center; display: flex; align-items: center;">
+                <div class="brand-name mono"
+                    style="font-size: 16px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-secondary);">
+                    Ground Control
+                </div>
+            </div>
+
+            <div style="justify-self: end; display: flex; align-items: center; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button id="theme-toggle" class="sim-btn mono" onclick="toggleTheme()">☀️ Light</button>
+                    <div id="uptime-val" class="mono" style="font-size: 12px; color: var(--text-secondary);">00:00:00
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <div class="telemetry-col">
+                <!-- Network Link & Stream Bitrate Panel -->
+                <div class="panel" style="grid-column: 1 / 3;">
+                    <div class="ph" style="padding: 4px 12px; height: auto;">
+                        <div class="ph-title">Network Link &amp; Stream Bitrate</div>
+                    </div>
+                    <div class="pb"
+                        style="flex-direction: row; gap: 24px; padding: 4px var(--panel-pad); align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap;">
+                            <div>
+                                <div class="data-label mono" style="font-size: 8px;">Connection Status</div>
+                                <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
+                                    <div id="net-status-dot" class="sb-dot" style="width:6px; height:6px;"></div>
+                                    <span id="net-status-text" class="mono"
+                                        style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">CHECKING...</span>
+                                </div>
+                            </div>
+                            <div style="border-left: 1px solid var(--border-strong); height: 22px;"></div>
+                            <div>
+                                <div>
+                                    <div class="data-label mono" style="font-size: 8px;">Drone Status</div>
+                                    <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 2px;">
+                                        <span id="drone-status-text" class="mono"
+                                            style="font-size: 13px; font-weight: 600; color: var(--accent); text-transform: uppercase;">--</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div style="border-left: 1px solid var(--border-strong); height: 22px;"></div>
+                            <div>
+                                <div class="data-label mono" style="font-size: 8px;">Stream Bitrate</div>
+                                <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 2px;">
+                                    <span id="net-bitrate-val" class="mono"
+                                        style="font-size: 14px; font-weight: 600; color: var(--accent);">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"
+                            style="width: 150px; height: 24px; min-height: 24px; position: relative;">
+                            <canvas id="chart-bitrate"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="ph">
+                        <div class="ph-title yellow-title">Height Control (Laser)</div>
+                    </div>
+                    <div class="pb">
+                        <div class="data-row">
+                            <div>
+                                <div class="data-label mono">Height (Flow Sensor)</div>
+                                <div class="data-val mono" id="val-z">0.00 m</div>
+                            </div>
+                            <div style="text-align: right">
+                                <div class="data-label mono">X / Y</div>
+                                <div class="data-val mono" id="val-xy">0.00, 0.00</div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="chart-pos"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="ph">
+                        <div class="ph-title yellow-title">Velocity</div>
+                    </div>
+                    <div class="pb">
+                        <div class="data-row">
+                            <div>
+                                <div class="data-label mono">Ground Speed</div>
+                                <div class="data-val mono" id="val-speed">0.00 m/s</div>
+                            </div>
+                            <div style="text-align: right">
+                                <div class="data-label mono">Climb Rate</div>
+                                <div class="data-val mono" id="val-climb">0.00 m/s</div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="chart-vel"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="ph">
+                        <div class="ph-title yellow-title">Drone Power</div>
+                    </div>
+                    <div class="pb">
+                        <div class="data-row" style="align-items: center;">
+                            <div style="display: flex; align-items: baseline; gap: 12px;">
+                                <div class="batt-big mono" id="val-batt-pct">--%</div>
+                                
+                            </div>
+                            <div style="text-align: right">
+                                <div class="data-label mono">Voltage</div>
+                                <div class="data-val mono" id="val-volt" style="font-size:14px;">0.0V</div>
+                            </div>
+                        </div>
+                        <div class="batt-bar-wrap">
+                            <div class="batt-bar-fill" id="batt-bar" style="width:0%"></div>
+                        </div>
+                        <div class="chart-canvas-wrap" style="min-height: 60px;"><canvas id="chart-batt"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="ph">
+                        <div class="ph-title yellow-title">Attitude (IMU)</div>
+                    </div>
+                    <div class="pb">
+                        <div class="data-row">
+                            <div>
+                                <div class="data-label mono">Pitch</div>
+                                <div class="data-val mono" id="val-pitch">0.00°</div>
+                            </div>
+                            <div style="text-align: right">
+                                <div class="data-label mono">Roll</div>
+                                <div class="data-val mono" id="val-roll">0.00°</div>
+                            </div>
+                        </div>
+                        <div class="chart-canvas-wrap"><canvas id="chart-att"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="panel"
+                    style="border-top: 3px solid var(--accent); grid-column: 1 / 3; display: flex; align-items: center; justify-content: center; background: var(--surface-2); box-shadow: var(--shadow-md);">
+                    <div class="pb"
+                        style="padding: 8px 12px; display:flex; flex-direction:row; align-items:center; gap:16px;">
+                        <div class="sim-controls-panel">
+                            <button id="sim-arm-btn" class="sim-btn see-results-btn mono"
+                                onclick="triggerArmedState(true)">See Results</button>
+                            <button id="sim-disarm-btn" class="sim-btn hide-results-btn mono" style="display:none;"
+                                onclick="triggerArmedState(false)">Hide Results</button>
+                        </div>
+                        <button id="start-bash-btn" class="launch-btn" style="margin-left: 0;">Start</button>
+                        <div id="script-status" style="display:none;"></div>
+                        <div id="script-output" class="script-output" style="display:none;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="video-col">
+                <div class="panel" style="flex: 1.5;">
+                    <div class="video-wrap">
+                        <img src="http://127.0.0.1:5001/video_feed" id="video-feed">
+                        <div class="v-hud-top">
+                            <div class="v-hud-badge mono" id="vid-status">
+                                <div class="rec-dot"></div> LIVE FEED
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel panel-logs">
+                    <div class="ph">
+                        <div class="ph-title">System Console</div>
+                    </div>
+                    <div class="pb mono" id="console-box"
+                        style="background:var(--surface-0); border: 1px solid var(--border-strong); gap:2px; padding: 15px; letter-spacing: 0.02em; overflow-y: auto;">
+                        <div class="console-text"><span class="ts">[SYS]</span> Ground Control Station Initialized.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <section id="docking-section" class="docking-dashboard">
+
+
+            <div class="docking-table-wrap">
+                <table class="docking-table">
+                    <thead>
+                        <tr>
+                            <th class="mono yellow-title" style="width: 35%;">Seed Reference Frame (seed/)</th>
+                            <th class="mono yellow-title" style="width: 35%;">Detected Frame (detected/)</th>
+                            <th class="mono yellow-title" style="width: 30%;">Mapped Target Coordinates </th>
+                        </tr>
+                    </thead>
+                    <tbody id="docking-table-body">
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: 40px;"
+                                class="mono">
+                                No docking template images found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const fmt = (n, d = 2) => typeof n === 'number' ? n.toFixed(d) : '0.00';
+        const startTime = Date.now();
+        let lastNavMsg = "";
+        var videoAlive = false;
+
+        const startBtn = document.getElementById('start-bash-btn');
+        const scriptStatus = document.getElementById('script-status');
+        const scriptOutput = document.getElementById('script-output');
+
+        function appendScriptLine(text, tone = 'info') {
+            const line = document.createElement('div');
+            line.className = 'console-text';
+            const prefix = tone === 'error' ? '[ERR]' : tone === 'ok' ? '[OK]' : '[RUN]';
+            line.innerHTML = `<span class="ts">${prefix}</span> ${text}`;
+            scriptOutput.appendChild(line);
+            scriptOutput.scrollTop = scriptOutput.scrollHeight;
+        }
+
+        async function runBashScript() {
+            if (!startBtn || !scriptStatus || !scriptOutput) return;
+
+            startBtn.disabled = true;
+            startBtn.textContent = 'Starting...';
+            scriptStatus.textContent = 'Running';
+            scriptStatus.style.color = 'var(--accent)';
+            scriptOutput.innerHTML = '';
+            appendScriptLine('Launching bash.sh...');
+
+            try {
+                const response = await fetch('/run-bash', { method: 'POST' });
+                const data = await response.json();
+
+                if (data.stdout) {
+                    data.stdout.split(/\r?\n/).filter(Boolean).forEach(line => appendScriptLine(line));
+                }
+                if (data.stderr) {
+                    data.stderr.split(/\r?\n/).filter(Boolean).forEach(line => appendScriptLine(line, 'error'));
+                }
+
+                if (data.exitCode === 0) {
+                    appendScriptLine('Script completed successfully.', 'ok');
+                    scriptStatus.textContent = 'Completed';
+                    scriptStatus.style.color = 'var(--ok)';
+                } else {
+                    appendScriptLine(`Script exited with code ${data.exitCode}.`, 'error');
+                    scriptStatus.textContent = `Exit ${data.exitCode}`;
+                    scriptStatus.style.color = 'var(--err)';
+                }
+            } catch (error) {
+                appendScriptLine(`Unable to start script: ${error.message}`, 'error');
+                scriptStatus.textContent = 'Failed';
+                scriptStatus.style.color = 'var(--err)';
+            } finally {
+                startBtn.disabled = false;
+                startBtn.textContent = 'Start';
+            }
+        }
+
+        startBtn?.addEventListener('click', runBashScript);
+
+        // Uptime counter
+        setInterval(() => {
+            const s = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('uptime-val').textContent = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+        }, 1000);
+
+        /* --- CHART CONFIG --- */
+        const MAX_POINTS = 40;
+        const commonOptions = {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            elements: { line: { tension: 0.3, borderWidth: 1.5 }, point: { radius: 0 } },
+            scales: { x: { display: false }, y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#5a7090', font: { size: 9 }, maxTicksLimit: 3 } } },
+            plugins: { legend: { display: false } }
+        };
+
+        function createChart(id, datasets) {
+            if (typeof Chart === 'undefined') return null;
+            return new Chart(document.getElementById(id), { type: 'line', data: { labels: Array(MAX_POINTS).fill(''), datasets }, options: commonOptions });
+        }
+
+        const cPos = createChart('chart-pos', [{ borderColor: '#2979ff', data: [] }, { borderColor: '#00bcd4', data: [] }, { borderColor: '#00e676', data: [] }]);
+        const cVel = createChart('chart-vel', [{ borderColor: '#ff9800', data: [] }, { borderColor: '#4caf50', data: [] }, { borderColor: '#9c27b0', data: [] }]);
+        const cBatt = createChart('chart-batt', [{ borderColor: '#00e676', backgroundColor: 'rgba(0,230,118,0.1)', fill: true, data: [] }]);
+        const cAtt = createChart('chart-att', [{ borderColor: '#ff9800', data: [] }, { borderColor: '#2979ff', data: [] }]);
+
+        // Sparkline for bitrate history
+        const cBitrate = (function () {
+            if (typeof Chart === 'undefined') return null;
+            return new Chart(document.getElementById('chart-bitrate'), {
+                type: 'line',
+                data: {
+                    labels: Array(MAX_POINTS).fill(''),
+                    datasets: [{ borderColor: '#2979ff', backgroundColor: 'rgba(41,121,255,0.08)', fill: true, borderWidth: 1.5, data: [] }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: false,
+                    elements: { line: { tension: 0.3 }, point: { radius: 0 } },
+                    scales: { x: { display: false }, y: { display: false } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        })();
+
+        function updateChart(chart, vals) {
+            if (!chart) return;
+            vals.forEach((v, i) => {
+                if (chart.data.datasets[i]) {
+                    chart.data.datasets[i].data.push(v);
+                    if (chart.data.datasets[i].data.length > MAX_POINTS) chart.data.datasets[i].data.shift();
+                }
+            });
+            chart.update();
+        }
+
+        /* --- DATA POLLING --- */
+        async function poll() {
+            const t0 = Date.now();
+
+            // 1. Fetch Drone Telemetry (MAVLink)
+            try {
+                // NOTE: If you open this dashboard on a completely different laptop, 
+                // you must change 'localhost' to the Jetson Nano's IP address!
+                const res = await fetch('http://localhost:8088/v1/mavlink/vehicles/1/components/1/messages');
+                const data = await res.json();
+
+                // Altitude & Position logic
+                let displayHeight = 0;
+                if (data.DISTANCE_SENSOR && data.DISTANCE_SENSOR.message) {
+                    displayHeight = data.DISTANCE_SENSOR.message.current_distance / 100.0;
+                    document.getElementById('val-z').textContent = displayHeight.toFixed(2) + ' m';
+                    document.getElementById('val-z').style.color = "var(--ok)";
+                } else if (data.LOCAL_POSITION_NED && data.LOCAL_POSITION_NED.message) {
+                    displayHeight = Math.abs(data.LOCAL_POSITION_NED.message.z);
+                    document.getElementById('val-z').textContent = displayHeight.toFixed(2) + ' m (Baro)';
+                    document.getElementById('val-z').style.color = "var(--text-primary)";
+                }
+
+                if (data.LOCAL_POSITION_NED && data.LOCAL_POSITION_NED.message) {
+                    const m = data.LOCAL_POSITION_NED.message;
+                    document.getElementById('val-xy').textContent = `${fmt(m.x)}, ${fmt(m.y)}`;
+                    updateChart(cPos, [m.x, m.y, displayHeight]);
+                    updateChart(cVel, [m.vx, m.vy, m.vz]);
+                    const speed = Math.sqrt(m.vx ** 2 + m.vy ** 2);
+                    document.getElementById('val-speed').textContent = fmt(speed) + ' m/s';
+                    document.getElementById('val-climb').textContent = fmt(-m.vz) + ' m/s';
+                }
+
+                // Attitude
+                if (data.ATTITUDE && data.ATTITUDE.message) {
+                    const m = data.ATTITUDE.message;
+                    const p = m.pitch * 57.29; const r = m.roll * 57.29;
+                    document.getElementById('val-pitch').textContent = fmt(p) + '°';
+                    document.getElementById('val-roll').textContent = fmt(r) + '°';
+                    updateChart(cAtt, [p, r]);
+                }
+
+                // Battery
+                if (data.SYS_STATUS && data.SYS_STATUS.message) {
+                    const m = data.SYS_STATUS.message;
+                    let pct = m.battery_remaining;
+                    if (pct === -1) pct = 0;
+                    document.getElementById('val-batt-pct').textContent = pct + '%';
+                    document.getElementById('val-volt').textContent = (m.voltage_battery / 1000).toFixed(1) + 'V';
+                    document.getElementById('batt-bar').style.width = pct + '%';
+                    updateChart(cBatt, [pct]);
+                }
+
+                // Flight Mode (removed from UI)
+
+                // Console Logs
+                if (data.STATUSTEXT && data.STATUSTEXT.message) {
+                    const msg = data.STATUSTEXT.message.text;
+                    const gpsKeywords = ["GPS", "GNSS", "satellite", "satellites", "RTK"];
+                    const isGPS = gpsKeywords.some(word => msg.toUpperCase().includes(word));
+
+                    if (!isGPS && msg !== lastNavMsg) {
+                        const box = document.getElementById('console-box');
+                        const ts = new Date().toLocaleTimeString([], {
+                            hour12: false, minute: '2-digit', second: '2-digit'
+                        });
+
+                        box.innerHTML += `<div class="console-text"><span class="ts">[${ts}]</span> ${msg}</div>`;
+                        box.scrollTop = box.scrollHeight;
+                        lastNavMsg = msg;
+                    }
+                }
+
+            } catch (e) {
+                // Link status footer removed — connection errors are silently caught here
+            }
+
+            // 2. Fetch Arduino Bridge Data (JSON created by bridge_arduino.py)
+            try {
+                const ardRes = await fetch('arduino_data.json');
+                if (ardRes.ok) {
+                    const ard = await ardRes.json();
+
+                    // ADDED SAFETY CHECKS: Only update text if the HTML element is not commented out!
+                    const voltEl = document.getElementById('ard-volt');
+                    if (voltEl) voltEl.textContent = ard.voltage.toFixed(1) + ' V';
+
+                    const currEl = document.getElementById('ard-curr');
+                    if (currEl) currEl.textContent = ard.current.toFixed(2) + ' A';
+
+                    const statusEl = document.getElementById('ard-status');
+                    if (statusEl) {
+                        statusEl.textContent = ard.status;
+                        statusEl.style.color = ard.status.includes("ACTIVE") ? "var(--ok)" : "var(--warn)";
+                    }
+                }
+            } catch (e) { }
+
+            setTimeout(poll, 200);
+        }
+
+        // Replace your existing handleVideoError function and add this block
+        const videoFeed = document.getElementById('video-feed');
+        let lastVideoCheck = Date.now();
+
+        // Check if video is actually updating by comparing pixel data
+        videoFeed.addEventListener('load', () => {
+            videoAlive = true;
+            lastVideoCheck = Date.now();
+            document.getElementById('vid-status').innerHTML = '<div class="rec-dot"></div> LIVE FEED';
+            document.getElementById('vid-status').style.color = 'var(--ok)';
+        });
+
+        videoFeed.addEventListener('error', handleVideoError);
+
+        // Force-reload the img src every 3 seconds with a cache-busting timestamp
+        // This makes the browser reconnect instead of showing a frozen frame
+        setInterval(() => {
+            const timeSinceLoad = Date.now() - lastVideoCheck;
+            if (timeSinceLoad > 3000) {
+                // Stream is frozen or dead
+                videoAlive = false;
+                document.getElementById('vid-status').innerHTML = '⚠ NO SIGNAL';
+                document.getElementById('vid-status').style.color = 'var(--err)';
+                document.getElementById('mission-status').textContent = 'OFFLINE';
+            }
+            // Reconnect attempt — append timestamp to bust browser cache
+            videoFeed.src = `http://127.0.0.1:5001/video_feed?t=${Date.now()}`;
+        }, 3000);
+
+        function handleVideoError() {
+            videoAlive = false;
+            document.getElementById('vid-status').innerHTML = '⚠ NO SIGNAL';
+            document.getElementById('vid-status').style.color = 'var(--err)';
+            document.getElementById('mission-status').textContent = 'OFFLINE';
+        }
+        // New Docking Dashboard JS Logic
+        let currentArmedState = false;
+
+        async function triggerArmedState(isArmed) {
+            try {
+                const endpoint = isArmed ? '/api/command-armed' : '/api/reset-armed';
+                const res = await fetch(endpoint, { method: 'POST' });
+                if (res.ok) {
+                    pollDockingStatus(); // update immediately
+                }
+            } catch (e) {
+                console.error('Error triggering armed state:', e);
+            }
+        }
+
+        async function pollDockingStatus() {
+            try {
+                const res = await fetch('/api/status');
+                if (res.ok) {
+                    const data = await res.json();
+                    const isArmed = data.armed;
+
+                    // Update Network Link & Bitrate Panel
+                    const netPingIp = document.getElementById('net-ping-ip');
+                    if (netPingIp && data.ping_ip) {
+                        netPingIp.textContent = data.ping_ip;
+                    }
+
+                    const netStatusDot = document.getElementById('net-status-dot');
+                    const netStatusText = document.getElementById('net-status-text');
+                    if (data.connected) {
+                        if (netStatusDot) netStatusDot.className = 'sb-dot active';
+                        if (netStatusText) {
+                            netStatusText.textContent = 'CONNECTED';
+                            netStatusText.style.color = 'var(--ok)';
+                        }
+                    } else {
+                        if (netStatusDot) netStatusDot.className = 'sb-dot';
+                        if (netStatusText) {
+                            netStatusText.textContent = 'DISCONNECTED';
+                            netStatusText.style.color = 'var(--err)';
+                        }
+                    }
+
+                    const netBitrateVal = document.getElementById('net-bitrate-val');
+                    if (netBitrateVal && data.bitrate) {
+                        netBitrateVal.textContent = data.bitrate;
+                    }
+
+                    // Update Bitrate Sparkline Chart
+                    if (cBitrate && data.bitrate) {
+                        const bitVal = parseFloat(data.bitrate) || 0.0;
+                        updateChart(cBitrate, [bitVal]);
+                    }
+                    // Update Drone Status with dynamic coloring
+                    const droneStatusText = document.getElementById('drone-status-text');
+                    if (droneStatusText && data.drone_status) {
+                        const statusStr = data.drone_status.trim().toLowerCase();
+                        droneStatusText.textContent = statusStr;
+
+                        if (statusStr.includes('flying')) {
+                            droneStatusText.style.color = '#00e5ff'; // Cyan
+                        } else if (statusStr.includes('line')) {
+                            droneStatusText.style.color = '#ffab00'; // Amber
+                        } else if (statusStr.includes('search')) {
+                            droneStatusText.style.color = '#ff6d00'; // Orange
+                        } else if (statusStr.includes('qr')) {
+                            droneStatusText.style.color = '#d500f9'; // Purple
+                        } else if (statusStr.includes('land')) {
+                            droneStatusText.style.color = '#00e676'; // Green
+                        } else {
+                            droneStatusText.style.color = 'var(--text-secondary)';
+                        }
+                    }
+
+                    
+
+                    // Update UI simulation button visibility
+                    const simArmBtn = document.getElementById('sim-arm-btn');
+                    const simDisarmBtn = document.getElementById('sim-disarm-btn');
+                    if (isArmed) {
+                        if (simArmBtn) simArmBtn.style.display = 'none';
+                        if (simDisarmBtn) simDisarmBtn.style.display = 'inline-block';
+                    } else {
+                        if (simArmBtn) simArmBtn.style.display = 'inline-block';
+                        if (simDisarmBtn) simDisarmBtn.style.display = 'none';
+                    }
+
+                    // Update Mission status badge if it exists
+                    const missionStatusEl = document.getElementById('mission-status');
+                    const dockingStatusVal = document.getElementById('docking-status-val');
+                    if (missionStatusEl) {
+                        if (isArmed) {
+                            missionStatusEl.textContent = 'DOCKING';
+                            missionStatusEl.style.color = 'var(--warn)';
+                            missionStatusEl.style.borderColor = 'var(--warn)';
+                            if (dockingStatusVal) {
+                                dockingStatusVal.textContent = 'LOCKED';
+                                dockingStatusVal.style.color = 'var(--ok)';
+                            }
+                        } else {
+                            missionStatusEl.textContent = 'STANDBY';
+                            missionStatusEl.style.color = 'var(--accent)';
+                            missionStatusEl.style.borderColor = 'var(--accent-dim)';
+                            if (dockingStatusVal) {
+                                dockingStatusVal.textContent = 'STANDBY';
+                                dockingStatusVal.style.color = 'var(--text-secondary)';
+                            }
+                        }
+                    }
+
+                    if (isArmed !== currentArmedState) {
+                        currentArmedState = isArmed;
+                        if (isArmed) {
+                            // Enable scrolling and show docking section
+                            document.body.classList.add('docked-active');
+                            // Load the data
+                            await loadDockingData();
+                            // Smoothly scroll to the docking section
+                            setTimeout(() => {
+                                const dockingSection = document.getElementById('docking-section');
+                                if (dockingSection) {
+                                    dockingSection.scrollIntoView({ behavior: 'smooth' });
+                                }
+                            }, 150);
+                        } else {
+                            // Smoothly scroll back to top
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            // After scroll animation completes, disable scroll and hide section
+                            setTimeout(() => {
+                                document.body.classList.remove('docked-active');
+                            }, 800);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Error polling docking status:', e);
+            }
+        }
+
+        async function loadDockingData() {
+            try {
+                const res = await fetch('/api/docking-data');
+                if (res.ok) {
+                    const data = await res.json();
+                    const tbody = document.getElementById('docking-table-body');
+                    if (!tbody) return;
+                    tbody.innerHTML = '';
+
+                    const images = data.images || [];
+                    const nodesVal = document.getElementById('docking-nodes-val');
+                    if (nodesVal) {
+                        nodesVal.textContent = `${images.filter(img => img.detected_path).length} / ${images.length}`;
+                    }
+
+                    if (images.length === 0) {
+                        tbody.innerHTML = `
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-secondary); padding: 40px;" class="mono">
+                                No docking template images found in seed/ folder.
+                            </td>
+                        </tr>
+                    `;
+                        return;
+                    }
+
+                    images.forEach(img => {
+                        const row = document.createElement('tr');
+
+                        // Col 1: Seed Image
+                        const col1 = document.createElement('td');
+                        col1.innerHTML = `
+                        <div class="image-cell">
+                            <div class="image-container seed-img">
+                                <img src="${img.seed_path}" alt="${img.name}" onclick="openModal('${img.seed_path}', '${img.name} (Seed Reference)')">
+                            </div>
+                            <span class="image-label mono">${img.name}</span>
+                        </div>
+                    `;
+
+                        // Col 2: Detected Image
+                        const col2 = document.createElement('td');
+                        if (img.detected_path) {
+                            col2.innerHTML = `
+                            <div class="image-cell">
+                                <div class="image-container detected-img" style="border-color: var(--err);">
+                                    <img src="${img.detected_path}" alt="${img.name}" onclick="openModal('${img.detected_path}', '${img.name} (Detected Frame)')">
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; max-width:240px;">
+                                    <span class="image-label mono">${img.name}</span>
+                                    <span class="status-badge matched">MATCHED</span>
+                                </div>
+                            </div>
+                        `;
+                        } else {
+                            col2.innerHTML = `
+                            <div class="image-cell">
+                                <div class="image-container detected-img" style="border-color: var(--border-default); display: flex; align-items: center; justify-content: center; background: #080d16;">
+                                    <span style="color: var(--text-tertiary); font-size: 10px;" class="mono">NOT DETECTED</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; max-width:240px;">
+                                    <span class="image-label mono" style="color: var(--text-tertiary);">${img.name}</span>
+                                    <span class="status-badge pending">PENDING</span>
+                                </div>
+                            </div>
+                        `;
+                        }
+
+                        // Col 3: Coordinate Mapping
+                        const col3 = document.createElement('td');
+
+                        col3.innerHTML = `
+                        <div class="coords-card">
+                            
+                            <div class="coords-val-wrap">
+                                <span class="coords-val mono">${img.coordinate}</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="action-btn mono" onclick="copyToClipboard('${img.coordinate}')">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                        row.appendChild(col1);
+                        row.appendChild(col2);
+                        row.appendChild(col3);
+                        tbody.appendChild(row);
+                    });
+                }
+            } catch (e) {
+                console.error('Error loading docking data:', e);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const box = document.getElementById('console-box');
+                if (box) {
+                    const ts = new Date().toLocaleTimeString([], { hour12: false, minute: '2-digit', second: '2-digit' });
+                    box.innerHTML += `<div class="console-text"><span class="ts">[${ts}]</span> Copied coordinates to clipboard: ${text}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                }
+            }).catch(err => {
+                console.error('Could not copy coordinates:', err);
+            });
+        }
+
+        function openModal(src, caption) {
+            const modal = document.getElementById('image-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalCaption = document.getElementById('modal-caption');
+            if (modal && modalImg && modalCaption) {
+                modalImg.src = src;
+                modalCaption.textContent = caption;
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('image-modal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function toggleTheme() {
+            const isLight = document.body.classList.toggle('light-theme');
+            const themeBtn = document.getElementById('theme-toggle');
+            if (themeBtn) {
+                themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Light';
+            }
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            updateChartThemeColors(isLight);
+        }
+
+        function updateChartThemeColors(isLight) {
+            const gridColor = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.05)';
+            const tickColor = isLight ? '#334155' : '#cbd5e1';
+            [cPos, cVel, cBatt, cAtt, cBitrate].forEach(chart => {
+                if (chart) {
+                    chart.options.scales.y.grid.color = gridColor;
+                    chart.options.scales.y.ticks.color = tickColor;
+                    chart.update();
+                }
+            });
+        }
+
+        // Initialize theme on load
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                const themeBtn = document.getElementById('theme-toggle');
+                if (themeBtn) themeBtn.textContent = '🌙 Dark';
+                // Wait slightly for charts to initialize before applying colors
+                setTimeout(() => updateChartThemeColors(true), 200);
+            }
+        })();
+
+        poll();
+        pollDockingStatus();
+        setInterval(pollDockingStatus, 1000);
+    </script>
+
+    <!-- Fullscreen Image Modal Overlay -->
+    <div id="image-modal" class="modal" onclick="closeModal()">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <img class="modal-content" id="modal-img" onclick="event.stopPropagation()">
+        <div class="modal-caption" id="modal-caption"></div>
+    </div>
+
+</body>
+
+</html>

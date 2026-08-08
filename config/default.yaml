@@ -1,0 +1,119 @@
+# ARES Default Configuration
+# This file is version-controlled. For local overrides, create config/local.yaml
+
+network:
+  # TP-Link failsafe settings
+  wifi_interface: "wlan0"
+  tp_link_ssid: ""  # set to your TP-Link's exact SSID (e.g., "TP-Link_Drone") to verify association
+  wifi_check_timeout_s: 1.5
+  network_check_interval_s: 2.0
+  network_failsafe_grace_s: 40.0
+  # ping IP for connection monitoring (used in base station)
+  ping_ip: "10.42.0.50"
+
+flight:
+  # General flight parameters
+  flight_height: 2.5  # meters
+  tolerance: 0.10  # meters for position holding
+  scan_step: 0.04  # meters for spiral scan
+  follow_step: 0.40  # meters for line following
+  loop_close_dist: 3.0  # meters to consider loop closed
+  min_waypoints: 30
+  loop_close_min_wp: 30
+  setpoint_dt: 0.05  # seconds between setpoints
+  goto_timeout: 30  # seconds
+  scan_radius_max: 3.0  # meters
+  hold_recovery_step: 0.05  # meters
+  max_hold_recovery: 8
+  boustrophodon_row_pause: 1  # seconds
+  boustrophodon_goto_timeout: 60  # seconds
+  boustrophodon_row_spacing_m: 1.0
+  boustrophodon_min_wp_per_row: 5
+  boustrophodon_skip_last_row: true
+  boustrophodon_endpoint_inset_m: 1.0
+  # Empirical home-position correction (meters)
+  home_empiracle_offset_n: 0
+  home_empiracle_offset_e: 0
+  safe_step_m: 0.5
+  safe_step_hold_s: 1.0
+  safe_step_goto_timeout: 30
+  safe_step_goto_timeout_fallback: 30
+  geofence_margin_m: 0.30
+  geofence_search_steps: 200
+  lateral_correction_gain: 0.15
+  lateral_correction_thresh: 0.20
+  lateral_correction_max: 0.10
+  lateral_correction_settle: 0.10
+
+failsafe:
+  # Battery failsafe (simulated)
+  simulated_battery_start_pct: 100.0
+  simulated_battery_drain_pct_s: 0.05
+  battery_failsafe_threshold_pct: 30.0
+
+camera:
+  # Camera resolution for shared GStreamer feed
+  frame_w: 640
+  frame_h: 480
+  fps: 30
+  # HSV thresholds for yellow line detection
+  yellow_hsv_low: [19, 140, 150]
+  yellow_hsv_high: [35, 255, 255]
+  min_yellow_pixels: 150
+  min_centroid_px: 300
+  # Target color for boustrophodon row monitoring (informational)
+  target_color_hex: "#a48062"
+  target_color_min_coverage: 0.40
+  target_color_max_coverage: 0.50
+  yellow_row_skip_max_coverage: 0.05  # fraction of frame
+  yellow_check_suppress_points: 2
+
+# System I (drone) specific
+drone:
+  # MAVLink connection string
+  mavlink_connection: "udp://0.0.0.0:14550"
+  # Drone agent script path (relative to drone agent working dir)
+  start_script_path: "/home/raalab/ASCEND/temp.sh"
+  start_script_workdir: "/home/raalab/ASCEND"
+
+# System II (base station) specific
+base_station:
+  # HTTP ports
+  drone_agent_port: 8000
+  communication_port: 5001
+  gcs_port: 8000
+  mavlink2rest_port: 8088
+  # Directories
+  ascend_shm: "/dev/shm/ascend_data"
+  # File paths (relative to base station workdir)
+  bitrate_file: "bitrate.txt"
+  drone_status_file: "drone_status.txt"
+  battery_status_file: "battery_status.txt"
+
+vision:
+  # Block IDs for 3x3 grid detection (must match indices used in detect_blocks)
+  BLOCK_FORWARD: 1
+  BLOCK_LEFT: 3
+  BLOCK_RIGHT: 5
+  BLOCK_BACK: 7
+  BLOCK_CENTER: 4  # the center cell index used in some places
+  # Lateral correction parameters
+  lateral_step: 0.20
+  lateral_gain: 0.4
+  lost_frame_limit: 10
+  # AprilTag camera parameters
+  apriltag_video_dir: "flight_recordings"
+  apriltag_video_fps: 30
+  apriltag_video_w: 640
+  apriltag_video_h: 480
+  tag_family: "tag36h11"
+  target_tag_id: 0
+  tag_size_m: 0.17
+  hover_height_apriltag_m: 3
+  blind_land_alt_m: 0.7
+  descent_step_m: 0.25
+  correction_hz: 5
+  landing_gain: 0.25
+  approach_tol_m: 0.10
+  land_tol_m: 0.08
+  safe_step_goto_timeout_fallback: 30

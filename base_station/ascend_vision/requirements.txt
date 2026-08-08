@@ -1,0 +1,21 @@
+# ASCEND Vision Pipeline Dependencies
+# Run this using: pip3 install -r requirements.txt
+
+# --- Core Dependencies ---
+numpy>=1.20.0
+PyYAML>=6.0
+
+# --- GPU Acceleration ---
+# PyCUDA allows us to manually move image arrays into the Jetson's VRAM
+pycuda>=2021.1
+
+# ====================================================================
+# ⚠️ STRICT WARNING FOR JETSON ORIN NANO ⚠️
+# Do NOT uncomment or pip install the libraries below on the Jetson!
+# NVIDIA JetPack automatically installs hardware-accelerated versions 
+# of these libraries deep within the OS. Pip installing them will 
+# destroy your frame rates and break TensorRT.
+# ====================================================================
+
+# tensorrt       # (Provided by NVIDIA JetPack OS)
+# opencv-python  # (Provided by NVIDIA JetPack OS with GStreamer support)

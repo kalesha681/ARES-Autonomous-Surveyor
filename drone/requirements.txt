@@ -1,0 +1,23 @@
+# ARES Drone — Python Dependencies (Jetson Nano)
+# Install with: pip3 install -r requirements.txt
+#
+# ⚠️  JetPack Note: Do NOT pip-install opencv-python on Jetson.
+#     JetPack provides a hardware-accelerated OpenCV build with GStreamer
+#     support. Overwriting it with a pip version will break video capture.
+
+# --- Flight Control ---
+mavsdk>=1.4.0           # Async Python bindings for MAVLink / PX4
+
+# --- Networking & IPC ---
+flask>=2.3.0            # drone_agent.py HTTP endpoint
+requests>=2.28.0        # Mission status HTTP POST to base station
+aiohttp>=3.9.0          # Async HTTP (used internally by MAVSDK)
+
+# --- Vision ---
+pupil-apriltags>=1.0.2  # AprilTag detection for precision landing
+numpy>=1.20.0
+
+# --- Utilities ---
+pyserial>=3.5           # Serial port (if Arduino connected to drone side)
+
+# opencv-python        # ← DO NOT INSTALL. Provided by JetPack OS.

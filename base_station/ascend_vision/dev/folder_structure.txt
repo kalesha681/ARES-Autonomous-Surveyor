@@ -1,0 +1,40 @@
+ASCEND/
+│
+├── communication.py             # (UNCHANGED)
+├── start_base.sh                # (UNCHANGED - simply points to ascend_vision/main.py instead of edge_computing.py)
+├── bridge_arduino.py            # (UNCHANGED)
+│
+├── references/                  # Seed images provided by judges (A/, B/, C/)
+├── logs/                        # Mission output CSV and peak images
+│
+└── ascend_vision/               # [NEW] The Modular Edge AI Pipeline
+    ├── __init__.py
+    ├── main.py                  # Entry point. Replaces edge_computing.py. Manages the main while True loop.
+    │
+    ├── configs/                 # YAML configuration files
+    │   └── config.yaml          # Stores thresholds, NMS params, weights for P3/P4/P5 fusion
+    │
+    ├── core/
+    │   ├── __init__.py
+    │   ├── preprocessor.py      # OpenCV LAB CLAHE, White Balancing, RGB conversion
+    │   ├── io_handler.py        # Reads from /dev/shm, handles the ai_results.json atomic writes
+    │   └── projection.py        # MAVLink NED coordinate math and relative arm-origin locking
+    │
+    ├── model/
+    │   ├── __init__.py
+    │   ├── export_onnx.py       # Offline script to stitch DINOv2/MobileNetV3 + FPN and export to ONNX
+    │   └── trt_engine.py        # PyCUDA TRT Wrapper to handle asynchronous GPU memory transfers
+    │
+    ├── matching/
+    │   ├── __init__.py
+    │   ├── dense_matcher.py     # Performs tensor matrix multiplication for dense Cosine Similarity
+    │   └── fusion_nms.py        # Fuses P3, P4, P5 heatmaps and applies Non-Maximum Suppression (NMS)
+    │
+    ├── tracking/
+    │   ├── __init__.py
+    │   └── temporal_verifier.py # The state-machine: Patience counter, Peak Tracking, Spatial distance checks
+    │
+    └── utils/
+        ├── __init__.py
+        ├── logger.py            # Clean asynchronous CSV writing for the mission log
+        └── visualizer.py        # Generates the heatmap overlay for debugging (if enabled)
