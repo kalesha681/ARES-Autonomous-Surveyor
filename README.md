@@ -12,7 +12,9 @@
 <img src="https://img.shields.io/badge/Status-Active-6366f1?style=flat-square" alt="Status">
 
 <br/><br/>
-<video src="docs/figures/video_demonstration.mp4" width="800" controls></video>
+<a href="docs/figures/video_demonstration.mp4">
+  <img src="docs/figures/video_thumbnail.jpg" width="800" alt="Video Demonstration (Click to Play)">
+</a>
 
 </div>
 
