@@ -10,11 +10,6 @@
 <img src="https://img.shields.io/badge/Platform-Jetson%20Nano%20%2B%20Orin%20Nano-76b900?style=flat-square&logo=nvidia&logoColor=white" alt="Platform">
 <img src="https://img.shields.io/badge/Flight%20Control-MAVLink%20%2F%20MAVSDK-e11d48?style=flat-square" alt="MAVLink">
 <img src="https://img.shields.io/badge/Status-Active-6366f1?style=flat-square" alt="Status">
-
-<br/><br/>
-<a href="https://youtu.be/ioSG0SbZH6A" target="_blank">
-  <img src="https://img.youtube.com/vi/ioSG0SbZH6A/maxresdefault.jpg" width="800" alt="ARES Demonstration Video (Click to Play)">
-</a>
 </div>
 
 ---
@@ -60,10 +55,10 @@ The system uses a split-compute architecture, mimicking the relationship between
       <td align="center"><img src="docs/figures/test_environment.jpeg" width="350" /><br/><em>Simulated Planetary Surface Test Area</em></td>
     </tr>
   </table>
-  <br/>
-  <video src="docs/figures/video_demonstration.mp4" controls="controls" muted="muted" width="715">
-    Your browser does not support the video tag. <a href="docs/figures/video_demonstration.mp4">Download Video Demonstration</a>
-  </video>
+  <br/><br/>
+  <a href="https://youtu.be/ioSG0SbZH6A" target="_blank">
+    <img src="https://img.youtube.com/vi/ioSG0SbZH6A/maxresdefault.jpg" width="715" alt="ARES Demonstration Video (Click to Play)">
+  </a>
 </div>
 
 ## Software Stack
