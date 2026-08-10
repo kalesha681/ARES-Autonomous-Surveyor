@@ -59,64 +59,13 @@ The system uses a split-compute architecture, mimicking the relationship between
 
 ## System Architecture
 
-ARES relies on a split-deploy system communicating over a local Wi-Fi AP via MAVLink and HTTP.
+ARES relies on a split-deploy system communicating over a point-to-point Wi-Fi bridge via MAVLink and HTTP. In this architecture, the **Drone uses a TP-Link router in Client Mode**, and the **Communication Base Station uses a TP-Link router in Access Point (Server) Mode**.
 
-```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk", "curve": "stepBefore"}}}%%
-flowchart TB
-    %% Node Styling Definitions
-    classDef proc fill:#e0f7fa,stroke:#006064,stroke-width:2px,color:#000
-    classDef hw   fill:#eeeeee,stroke:#424242,stroke-width:2px,color:#000
-    classDef net  fill:#fff8e1,stroke:#f57f17,stroke-width:2px,stroke-dasharray:5 5,color:#000
-    classDef out  fill:#e8eaf6,stroke:#283593,stroke-width:2px,color:#000
+For the video pipeline, the camera stream is duplicated using a GStreamer `tee` split rather than a single direct feed. This ensures that one stream is routed for autonomous navigation and processing, while the exact same live stream is simultaneously broadcasted to both ground teams.
 
-    %% System I
-    subgraph S1 [" System I: Drone (Jetson Nano) "]
-        direction TB
-        MC("Mission Controller<br/>start_mission.py")
-        AG("Remote Agent<br/>drone_agent.py :8000")
-        FC["Flight Control<br/>Pixhawk FC | MAVSDK | PX4Flow"]
-        VC["Video Capture<br/>RealSense D455 | GStreamer H.264"]
-        
-        MC -.->|"Commands"| FC
-        MC -.->|"Start/Stop"| VC
-    end
-
-    %% Network AP
-    AP(("IEEE 802.11 Wi-Fi<br/>TP-Link Access Point"))
-
-    %% System II
-    subgraph S2 [" System II: Base Station (Jetson Orin Nano Super + Arduino) "]
-        direction TB
-        MB("MAVLink Bridge<br/>mavlink2rest | REST :8088")
-        CN("Communication Node<br/>communication.py | Flask :5001")
-        VP("Surface Feature Recognition<br/>ascend_vision | MobileNet FPN | TRT FP16")
-        GC("Ground Control Station<br/>server.py | HTTP :8000")
-        AR["Charging Controller<br/>Arduino Mega | CC-CV BMS"]
-        
-        MB -.->|"State"| CN
-        CN -.->|"Frames"| VP
-        CN -.->|"Telemetry"| GC
-        VP -.->|"Detections"| GC
-        GC ==>|"Serial"| AR
-    end
-
-    %% Network Connections (Thick Arrows)
-    AG ==>|"HTTP :8000"| CN
-    VC ==>|"H.264 RTP UDP :5000"| CN
-    FC -->|"MAVLink UDP :14550"| AP
-    AP -->|"MAVLink UDP :14550"| MB
-
-    %% Apply Classes
-    class MC,AG,MB,CN,VP proc
-    class FC,VC,AR hw
-    class AP net
-    class GC out
-    
-    %% Subgraph Styling
-    style S1 fill:#f9fbe7,stroke:#827717,stroke-width:2px,rx:10,ry:10
-    style S2 fill:#eceff1,stroke:#37474f,stroke-width:2px,rx:10,ry:10
-```
+<div align="center">
+  <img src="docs/figures/architecture.png" alt="ARES System Architecture" width="800"/>
+</div>
 
 > **Deep Dive:** Read [Architecture Design](docs/architecture.md) for rationale on the protocols used and the 5-phase mission flow.
 
@@ -124,7 +73,8 @@ flowchart TB
 
 ## Setup & Execution
 
-### System 1 — Drone (Jetson Nano)
+<details>
+<summary><b>System 1 — Drone (Jetson Nano)</b></summary>
 
 ```bash
 # 1. Install Python dependencies (on the drone Jetson)
@@ -138,8 +88,10 @@ scp -r drone/ user@<drone-ip>:~/ARES/
 ssh user@<drone-ip>
 cd ~/ARES && bash drone/scripts/startup.sh
 ```
+</details>
 
-### System 2 — Base Station (Jetson Orin Nano Super)
+<details>
+<summary><b>System 2 — Base Station (Jetson Orin Nano Super)</b></summary>
 
 ```bash
 # 1. Install vision pipeline dependencies
@@ -155,30 +107,35 @@ bash build_engine_p456.sh
 cd base_station/
 bash main.sh
 ```
+</details>
 
 ### System Verification
 
-To verify the two systems are successfully integrated and communicating:
-1. Power on both the Drone and Base Station.
-2. Open the GCS Dashboard at **http://\<base-station-ip\>:8000** in any browser.
-3. **Check Telemetry**: The dashboard should show live battery voltage and MAVLink heartbeat packets from the drone's Pixhawk.
-4. **Check Video**: The video widget should display a live, low-latency H.264 stream from the drone's RealSense camera.
-5. If both are active, the system is ready to launch via the "Start Mission" button.
+> [!IMPORTANT]
+> To verify the two systems are successfully integrated and communicating, perform the following checklist:
+> 1. Power on both the Drone and Base Station.
+> 2. Open the GCS Dashboard at **http://\<base-station-ip\>:8000** in any browser.
+> 3. **Check Telemetry**: The dashboard should show live battery voltage and MAVLink heartbeat packets from the drone's Pixhawk.
+> 4. **Check Video**: The video widget should display a live, low-latency H.264 stream from the drone's RealSense camera.
+> 5. If both are active, the system is ready to launch via the "Start Mission" button.
 
 ---
 
 ## Troubleshooting
 
-### Video feed is laggy or broken on the dashboard
-- **Check GStreamer pipelines:** Ensure `nvv4l2h264enc` is running on the drone and `nvv4l2decoder` is running on the base station. Standard CPU decoding will not keep up.
-- **Check network:** UDP packets may be dropping due to 2.4 GHz interference. Force the TP-Link AP to 5 GHz.
+> [!WARNING]
+> **Video feed is laggy or broken on the dashboard**
+> - **Check GStreamer pipelines:** Ensure `nvv4l2h264enc` is running on the drone and `nvv4l2decoder` is running on the base station. Standard CPU decoding will not keep up.
+> - **Check network:** UDP packets may be dropping due to 2.4 GHz interference. Force the TP-Link AP to 5 GHz.
 
-### Drone fails to arm via the GCS
-- **Check MAVLink Bridge:** Verify that `mavlink2rest` is running on port `:8088`.
-- **Check PX4 params:** Ensure the drone has a valid 3D GPS lock or optical flow (PX4Flow) integration is healthy. ArduPilot will reject the ARM command if EKF is unhealthy.
+> [!CAUTION]
+> **Drone fails to arm via the GCS**
+> - **Check MAVLink Bridge:** Verify that `mavlink2rest` is running on port `:8088`.
+> - **Check PX4 params:** Ensure the drone has a valid 3D GPS lock or optical flow (PX4Flow) integration is healthy. ArduPilot will reject the ARM command if EKF is unhealthy.
 
-### Vision pipeline crashes on startup
-- **Check TensorRT:** You must compile the `.trt` engine on the target device. Copying the engine from a different GPU architecture will cause a segfault. See the Quick Start.
+> [!NOTE]
+> **Vision pipeline crashes on startup**
+> - **Check TensorRT:** You must compile the `.trt` engine on the target device. Copying the engine from a different GPU architecture will cause a segfault. See the Setup guide.
 
 ---
 
