@@ -1,9 +1,12 @@
 #!/bin/bash
 
-cd /home/raalab/ASCEND || exit 1
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
+
+cd "$PROJECT_ROOT" || exit 1
 
 echo "=========================================="
-echo "   ASCEND UAV - Drone Systems Activated   "
+echo "    ARES UAV - Drone Systems Activated    "
 echo "=========================================="
 
 # 1. Cleanup old streams (added sync_status.sh to cleanup)
@@ -20,7 +23,7 @@ mavproxy.py --master=/dev/ttyACM1 --baudrate=115200 \
 
 # 3. Start Mission Status Sync (The script we just created)
 echo "[*] Starting Mission Status Sync..."
-./sync_status.sh &
+"$SCRIPT_DIR/sync_status.sh" &
 SYNC_PID=$!
 
 # 4. Start High-Speed Video Stream (Added '&' at the end to prevent blocking!)

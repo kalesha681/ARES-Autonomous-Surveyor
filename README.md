@@ -7,7 +7,7 @@
 
 <img src="https://img.shields.io/badge/Python-3.8-3776ab?style=flat-square&logo=python&logoColor=white" alt="Python">
 <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="License">
-<img src="https://img.shields.io/badge/Platform-Jetson%20Nano-76b900?style=flat-square&logo=nvidia&logoColor=white" alt="Platform">
+<img src="https://img.shields.io/badge/Platform-Jetson%20Nano%20%2B%20Orin%20Nano-76b900?style=flat-square&logo=nvidia&logoColor=white" alt="Platform">
 <img src="https://img.shields.io/badge/Flight%20Control-MAVLink%20%2F%20MAVSDK-e11d48?style=flat-square" alt="MAVLink">
 <img src="https://img.shields.io/badge/Status-Active-6366f1?style=flat-square" alt="Status">
 
@@ -38,13 +38,28 @@ The system uses a split-compute architecture, mimicking the relationship between
   <table>
     <tr>
       <td align="center"><img src="docs/figures/surface_heatmap.png" width="350" /><br/><em>Surface Feature Heatmap</em></td>
-      <td align="center"><img src="docs/figures/Bustropedan_drone_Path.jpg" width="350" /><br/><em>Boustrophedon Flight Path</em></td>
+      <td align="center"><img src="docs/figures/Boustrophedon_drone_Path.jpg" width="350" /><br/><em>Boustrophedon Flight Path</em></td>
     </tr>
     <tr>
       <td align="center"><img src="docs/figures/Image_Preprocessing.png" width="350" /><br/><em>Vision Preprocessing Pipeline</em></td>
       <td align="center"><img src="docs/figures/Charging_Polarity_Circuit.jpg" width="350" /><br/><em>Autonomous Charging Circuit</em></td>
     </tr>
   </table>
+</div>
+
+### Hardware & Testing Environment
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center"><img src="docs/figures/drone_hardware.jpeg" width="350" /><br/><em>ARES Scout Drone Hardware</em></td>
+      <td align="center"><img src="docs/figures/test_environment.jpeg" width="350" /><br/><em>Simulated Planetary Surface Test Area</em></td>
+    </tr>
+  </table>
+  <br/>
+  <video src="docs/figures/video_demonstration.mp4" controls="controls" muted="muted" width="715">
+    Your browser does not support the video tag. <a href="docs/figures/video_demonstration.mp4">Download Video Demonstration</a>
+  </video>
 </div>
 
 ## Software Stack
@@ -61,7 +76,7 @@ The system uses a split-compute architecture, mimicking the relationship between
 
 ARES relies on a split-deploy system communicating over a point-to-point Wi-Fi bridge via MAVLink and HTTP. In this architecture, the **Drone uses a TP-Link router in Client Mode**, and the **Communication Base Station uses a TP-Link router in Access Point (Server) Mode**.
 
-For the video pipeline, the camera stream is duplicated using a GStreamer `tee` split rather than a single direct feed. This ensures that one stream is routed for autonomous navigation and processing, while the exact same live stream is simultaneously broadcasted to both ground teams.
+For the video pipeline, the camera stream is duplicated using a GStreamer `tee` split rather than a single direct feed. This ensures that one stream is routed for autonomous navigation and processing, while the exact same live stream is simultaneously broadcast to both ground teams.
 
 <div align="center">
   <img src="docs/figures/architecture.png" alt="ARES System Architecture" width="800"/>
@@ -81,8 +96,8 @@ For the video pipeline, the camera stream is duplicated using a GStreamer `tee` 
 pip3 install -r drone/requirements.txt
 # Note: do NOT pip install opencv — JetPack provides a hardware-accelerated build
 
-# 2. Copy the drone folder to the drone's Jetson
-scp -r drone/ user@<drone-ip>:~/ARES/
+# 2. Copy the project to the drone's Jetson
+scp -r . user@<drone-ip>:~/ARES/
 
 # 3. SSH into the drone and launch the full stack
 ssh user@<drone-ip>
@@ -100,6 +115,7 @@ pip3 install -r base_station/ascend_vision/requirements.txt
 # 2. Compile the TensorRT engine on the Jetson (one-time setup)
 cd base_station/ascend_vision/model
 bash build_engine_p456.sh
+cd ../../..
 
 # 3. Place reference seed images in base_station/seed/
 
@@ -147,7 +163,7 @@ For exhaustive details on how ARES operates, please refer to the `docs/` folder:
 - **[Architecture Design](docs/architecture.md)**: Detailed data-flow rationale and phase execution logic.
 - **[Hardware & Wiring](docs/hardware.md)**: Full Bill of Materials and electrical connection schematics.
 - **[API & Configuration](docs/api_and_config.md)**: Network endpoints and YAML tuning parameters.
-- **[Technical Report](docs/ares_project_report.pdf)**: Original full PDF project report.
+- **[Technical Report](docs/ARES_Project_Report.docx)**: Original full project report.
 
 ---
 

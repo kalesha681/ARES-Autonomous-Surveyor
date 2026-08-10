@@ -1,10 +1,10 @@
 #!/bin/bash
 echo "=========================================="
-echo "    ASCEND UAV - Base Station Pipeline     "
+echo "     ARES UAV - Base Station Pipeline      "
 echo "=========================================="
 
 # --- Single source of truth for all paths. ---
-# Using $(pwd) ensures it works perfectly in ~/Downloads/ASCEND 
+# Using $(pwd) ensures it works from wherever you place this folder.
 # or wherever you move this folder later.
 export ASCEND_BASE="$(pwd)"
 export ASCEND_SHM="/dev/shm/ascend_data"
@@ -81,6 +81,5 @@ COM_EXIT=$?
 echo "=========================================="
 echo "[!] com.py exited (code $COM_EXIT). Cleaning up..."
 echo "=========================================="
-
 
 
