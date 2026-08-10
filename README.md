@@ -11,10 +11,6 @@
 <img src="https://img.shields.io/badge/Flight%20Control-MAVLink%20%2F%20MAVSDK-e11d48?style=flat-square" alt="MAVLink">
 <img src="https://img.shields.io/badge/Status-Active-6366f1?style=flat-square" alt="Status">
 
-<br/><br/>
-<a href="docs/figures/video_demonstration.mp4">
-  <img src="docs/figures/video_thumbnail.jpg" width="800" alt="Video Demonstration (Click to Play)">
-</a>
 
 </div>
 
