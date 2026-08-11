@@ -63,3 +63,4 @@ base_station/arduino_data.json
 *~
 .DS_Store
 Thumbs.db
+*.mp4

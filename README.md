@@ -12,6 +12,10 @@
 <img src="https://img.shields.io/badge/Status-Active-6366f1?style=flat-square" alt="Status">
 </div>
 
+<div align="center">
+  <h2><a href="https://youtu.be/ioSG0SbZH6A">🎥 Watch the ARES Demonstration Video</a></h2>
+</div>
+
 ---
 
 ## Highlights
@@ -56,6 +60,7 @@ The system uses a split-compute architecture, mimicking the relationship between
     </tr>
   </table>
   <br/><br/>
+  <h3>🎥 Full System Demonstration</h3>
   <a href="https://youtu.be/ioSG0SbZH6A" target="_blank">
     <img src="https://img.youtube.com/vi/ioSG0SbZH6A/maxresdefault.jpg" width="715" alt="ARES Demonstration Video (Click to Play)">
   </a>
