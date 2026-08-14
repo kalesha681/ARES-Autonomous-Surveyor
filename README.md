@@ -146,7 +146,7 @@ bash main.sh
 > [!WARNING]
 > **Video feed is laggy or broken on the dashboard**
 > - **Check GStreamer pipelines:** Ensure `nvv4l2h264enc` is running on the drone and `nvv4l2decoder` is running on the base station. Standard CPU decoding will not keep up.
-> - **Check network:** UDP packets may be dropping due to 2.4 GHz interference. Force the TP-Link AP to 5 GHz.
+> - **Check network:** UDP packet loss can occur due to 2.4 GHz interference. During ARES testing, switching the TP-Link communication link to the 5 GHz band improved communication stability. For reliable telemetry and video streaming, use the 5 GHz band when supported by the hardware.
 
 > [!CAUTION]
 > **Drone fails to arm via the GCS**
