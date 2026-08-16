@@ -8,6 +8,10 @@ dist/
 build/
 .eggs/
 
+# ─── Local Configuration ──────────────────────────────────────────────────────
+# Developer-specific overrides (IPs, paths, credentials) — never commit.
+config/local.yaml
+
 # ─── Virtual Environments ─────────────────────────────────────────────────────
 .venv/
 venv/
