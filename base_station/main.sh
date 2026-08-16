@@ -12,15 +12,6 @@ export ASCEND_LOGS="$ASCEND_BASE/logs"
 export ASCEND_RECORDINGS="$ASCEND_BASE/recordings"
 export ASCEND_DETECTED="$ASCEND_BASE/detected"
 
-sudo mkdir -p "$ASCEND_SHM"
-mkdir -p "$ASCEND_LOGS"
-mkdir -p "$ASCEND_RECORDINGS"
-mkdir -p "$ASCEND_DETECTED"
-chmod -R 777 "$ASCEND_LOGS"
-chmod -R 777 "$ASCEND_RECORDINGS"
-chmod -R 777 "$ASCEND_DETECTED"
-sudo chmod -R 777 "$ASCEND_SHM"
-
 # Parse arguments
 while [[ "$#" -gt 0 ]]; do
     case $1 in
@@ -42,6 +33,21 @@ done
 if [ -n "$ARES_DEMO_VIDEO" ]; then
     echo "[*] DEMO MODE ACTIVATED: Using video $ARES_DEMO_VIDEO"
 fi
+
+if [ -z "$ARES_DEMO_VIDEO" ]; then
+    sudo mkdir -p "$ASCEND_SHM"
+    sudo chmod -R 777 "$ASCEND_SHM"
+else
+    mkdir -p "$ASCEND_SHM"
+    chmod -R 777 "$ASCEND_SHM" 2>/dev/null || true
+fi
+
+mkdir -p "$ASCEND_LOGS"
+mkdir -p "$ASCEND_RECORDINGS"
+mkdir -p "$ASCEND_DETECTED"
+chmod -R 777 "$ASCEND_LOGS" 2>/dev/null || true
+chmod -R 777 "$ASCEND_RECORDINGS" 2>/dev/null || true
+chmod -R 777 "$ASCEND_DETECTED" 2>/dev/null || true
 
 cleanup () {
     echo -e "\n[!] Cleaning up background processes..."
@@ -114,9 +120,15 @@ python3 "$ASCEND_BASE/ascend_vision/main.py" >> "$ASCEND_LOGS/edge_computing.log
 EDGE_PID=$!
 sleep 3
 
-echo "[*] Starting Communication & Sync Node..."
-sudo -E python3 communication.py >> "$ASCEND_LOGS/com.log" 2>&1
-COM_EXIT=$?
+if [ -z "$ARES_DEMO_VIDEO" ]; then
+    echo "[*] Starting Communication & Sync Node..."
+    sudo -E python3 communication.py >> "$ASCEND_LOGS/com.log" 2>&1
+    COM_EXIT=$?
+else
+    echo "[*] DEMO MODE: Starting Communication & Sync Node..."
+    python3 communication.py >> "$ASCEND_LOGS/com.log" 2>&1
+    COM_EXIT=$?
+fi
 
 echo "=========================================="
 echo "[!] com.py exited (code $COM_EXIT). Cleaning up..."

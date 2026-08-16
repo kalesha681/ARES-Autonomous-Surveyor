@@ -95,6 +95,8 @@ threading.Thread(target=video_writer_thread, daemon=True).start()
 # THREAD: Bitrate Monitor (interface-level rx bytes)
 # ===========================================================
 def get_video_port_bytes():
+    if os.environ.get("ARES_DEMO_VIDEO"):
+        return None
     try:
         out = subprocess.run(
             ['/sbin/iptables', '-L', 'INPUT', '-v', '-x', '-n'],
