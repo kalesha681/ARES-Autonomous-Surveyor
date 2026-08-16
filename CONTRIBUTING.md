@@ -52,24 +52,21 @@ Label hardware-specific bugs with `hardware` and software-only bugs with `bug`.
 
 ---
 
-## Running `ascend_vision` Locally (Without Hardware)
+## Running the Pipeline Locally (Headless Demo Mode)
 
-The vision pipeline can run in headless mode on any Linux machine with a
-CUDA-capable GPU and TensorRT installed:
+You can run the entire Base Station pipeline (GCS Dashboard, Video Feed, and Vision AI) on a standard Linux laptop without any drone hardware using the **Demo Mode**.
+
+Demo Mode bypasses hardware-specific routines (Jetson GStreamer pipelines, Arduino links, MAVLink) and simulates a live feed using a provided `.mp4` video.
 
 ```bash
 cd base_station/
-python3 ascend_vision/main.py
+bash main.sh --demo ../docs/figures/video_demonstration.mp4
 ```
 
-Without a live GStreamer feed, `io_handler.read_latest_frame()` will return
-`None` and the pipeline will idle-loop safely. Place test frames in
-`/dev/shm/ascend_data/latest_frame.jpg` to inject test data.
+Once running, navigate to `http://localhost:8000` in your browser to view the Ground Control Station dashboard.
 
-> ⚠️ The TensorRT `.trt` engine file is **not included** in the repository
-> (GPU-architecture-specific). You must compile it from the ONNX source on
-> your target device. See `ascend_vision/configs/config.yaml` for the
-> expected engine path.
+> ⚠️ **Note on AI Vision (ascend_vision)**: The AI process requires a CUDA-capable GPU and TensorRT installed on your machine. If you do not have TensorRT, the `ascend_vision` background process will crash, but the **Dashboard and Video Feed will still run perfectly**. 
+> To run the AI locally, you must compile the `.trt` engine from ONNX on your target device. See `ascend_vision/configs/config.yaml` for the expected engine path.
 
 ---
 

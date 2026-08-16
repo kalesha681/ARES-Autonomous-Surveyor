@@ -129,6 +129,18 @@ bash main.sh
 ```
 </details>
 
+<details>
+<summary><b>System 3 — Laptop Demo Mode (No Hardware Required)</b></summary>
+
+```bash
+# You can test the Ground Control Station UI and video pipeline on any laptop
+cd base_station/
+bash main.sh --demo ../docs/figures/video_demonstration.mp4
+
+# Open http://localhost:8000 in your browser to view the GCS and video feed
+```
+</details>
+
 ### System Verification
 
 > [!IMPORTANT]

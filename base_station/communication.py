@@ -300,14 +300,27 @@ def ai_reader_worker():
 # ===========================================================
 def camera_grabber_worker():
     global latest_raw_frame, latest_raw_frame_ts
+    demo_video_path = os.environ.get("ARES_DEMO_VIDEO")
+    
     while True:
-        cap = cv2.VideoCapture(GSTREAMER_PIPELINE, cv2.CAP_GSTREAMER)
+        if demo_video_path and os.path.exists(demo_video_path):
+            print(f"[CAM] DEMO MODE: Reading from {demo_video_path}")
+            cap = cv2.VideoCapture(demo_video_path)
+            fps = cap.get(cv2.CAP_PROP_FPS)
+            frame_delay = 1.0 / fps if fps > 0 else 1.0 / 30.0
+            is_demo = True
+        else:
+            cap = cv2.VideoCapture(GSTREAMER_PIPELINE, cv2.CAP_GSTREAMER)
+            is_demo = False
+
         if not cap.isOpened():
-            print("[CAM] GStreamer pipeline failed to open. Retrying in 2s...")
+            print("[CAM] Pipeline/Video failed to open. Retrying in 2s...")
             time.sleep(2)
             continue
 
         consecutive_fail = 0
+        last_frame_time = time.time()
+        
         while True:
             ret, frame = cap.read()
             if ret:
@@ -316,8 +329,20 @@ def camera_grabber_worker():
                     latest_raw_frame = frame
                     latest_raw_frame_ts = ts
                 consecutive_fail = 0
-                time.sleep(0.001)
+                
+                if is_demo:
+                    elapsed = time.time() - last_frame_time
+                    if elapsed < frame_delay:
+                        time.sleep(frame_delay - elapsed)
+                    last_frame_time = time.time()
+                else:
+                    time.sleep(0.001)
             else:
+                if is_demo:
+                    # Loop the demo video
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
+
                 consecutive_fail += 1
                 if consecutive_fail > 30:
                     print("[CAM] Frame grab failed repeatedly. Reconnecting...")
