@@ -55,6 +55,7 @@ drone/logs/
 full_drone_status.json
 drone_status.txt
 battery_status.txt
+bitrate.txt
 
 # ─── Arduino / Serial state ───────────────────────────────────────────────────
 base_station/arduino_data.json

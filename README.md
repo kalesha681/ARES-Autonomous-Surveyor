@@ -16,6 +16,15 @@
   <h2><a href="https://youtu.be/ioSG0SbZH6A">🎥 Watch the ARES Demonstration Video</a></h2>
 </div>
 
+> **🚀 Quick Try (No Hardware Required):** You can test the ARES Ground Control Station and video pipeline directly on your laptop!
+> ```bash
+> git clone https://github.com/kalesha681/ARES-Autonomous-Surveyor.git
+> cd ARES-Autonomous-Surveyor
+> pip3 install -r base_station/requirements.txt
+> cd base_station && bash main.sh --demo ../docs/figures/video_demonstration.mp4
+> # Then open http://localhost:8000 in your browser!
+> ```
+
 ---
 
 ## Highlights
@@ -113,7 +122,10 @@ cd ~/ARES && bash drone/scripts/startup.sh
 <summary><b>System 2 — Base Station (Jetson Orin Nano Super)</b></summary>
 
 ```bash
-# 1. Install vision pipeline dependencies
+# 1. Install Ground Control Station dependencies
+pip3 install -r base_station/requirements.txt
+
+# 2. (Optional) Install vision pipeline dependencies for AI features
 pip3 install -r base_station/ascend_vision/requirements.txt
 
 # 2. Compile the TensorRT engine on the Jetson (one-time setup)
