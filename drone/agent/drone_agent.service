@@ -1,13 +1,24 @@
+# drone_agent.service — example systemd unit for the ARES drone agent
+#
+# BEFORE INSTALLING: Replace the placeholders below with values for your
+# deployment machine:
+#   __ARES_USER__  →  the Linux user that runs the drone code (e.g. "jetson")
+#   __ARES_HOME__  →  absolute path to the ARES checkout   (e.g. "/home/jetson/ARES")
+#
+# Then copy to /etc/systemd/system/ and run:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now drone_agent.service
+
 [Unit]
-Description=ASCEND Drone Agent (listens for start/stop commands from base station)
+Description=ARES Drone Agent (listens for start/stop commands from base station)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=raalab
-WorkingDirectory=/home/raalab/ASCEND
-ExecStart=/usr/bin/python3 /home/raalab/ASCEND/drone_agent.py
+User=__ARES_USER__
+WorkingDirectory=__ARES_HOME__
+ExecStart=/usr/bin/python3 __ARES_HOME__/drone/agent/drone_agent.py
 Restart=always
 RestartSec=2
 

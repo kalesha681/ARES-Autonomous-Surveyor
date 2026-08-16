@@ -22,7 +22,7 @@ app = Flask(__name__)
 
 # --- PATHS ---
 SHM_DIR = os.environ.get("ASCEND_SHM", "/dev/shm/ascend_data")
-RECORDING_DIR = os.environ.get("ASCEND_RECORDINGS", "/home/raalab/ASCEND/recordings")
+RECORDING_DIR = os.environ.get("ASCEND_RECORDINGS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings"))
 MAV_API = "http://127.0.0.1:8088/v1/mavlink/vehicles/1/components/1/messages"
 
 # CHANGED: new block — where phase updates from the drone get stored

@@ -1,14 +1,25 @@
+# ascend.service — example systemd unit for the ARES base station pipeline
+#
+# BEFORE INSTALLING: Replace the placeholders below with values for your
+# deployment machine:
+#   __ARES_USER__  →  the Linux user that runs the base station (e.g. "jetson")
+#   __ARES_HOME__  →  absolute path to the ARES checkout     (e.g. "/home/jetson/ARES")
+#
+# Then copy to /etc/systemd/system/ and run:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now ascend.service
+
 [Unit]
-Description=ASCEND UAV Base Station & Vision Pipeline Service
+Description=ARES UAV Base Station & Vision Pipeline Service
 After=network.target network-online.target
 
 [Service]
 Type=simple
 User=root
-WorkingDirectory=/home/rgukt/Music/ASCEND
-Environment="HOME=/home/rgukt"
-Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/rgukt/.local/bin"
-ExecStart=/bin/bash /home/rgukt/Music/ASCEND/main.sh
+WorkingDirectory=__ARES_HOME__/base_station
+Environment="HOME=__ARES_HOME__"
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/bin/bash __ARES_HOME__/base_station/main.sh
 ExecStop=/bin/bash -c 'killall -9 python3 mavlink2rest gst-launch-1.0 2>/dev/null || true'
 Restart=always
 RestartSec=5

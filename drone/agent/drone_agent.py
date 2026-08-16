@@ -18,12 +18,24 @@ listening, even before you SSH in.
 import subprocess
 import signal
 import os
+import sys
 from flask import Flask, jsonify
+
+# Add project root to path for config module
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..'))
+from utils.config import get
 
 app = Flask(__name__)
 
-SCRIPT_PATH = "/home/raalab/ASCEND/temp.sh"
-WORKDIR = "/home/raalab/ASCEND"
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SCRIPT_PATH = get('drone', 'start_script_path', './temp.sh')
+WORKDIR = get('drone', 'start_script_workdir', '.')
+
+# Resolve relative paths against the project root
+if not os.path.isabs(SCRIPT_PATH):
+    SCRIPT_PATH = os.path.join(_PROJECT_ROOT, SCRIPT_PATH)
+if not os.path.isabs(WORKDIR):
+    WORKDIR = os.path.join(_PROJECT_ROOT, WORKDIR)
 
 # Holds the Popen object for the running script, or None
 proc = None

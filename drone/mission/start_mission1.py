@@ -19,7 +19,8 @@ except ImportError:
 
 import json
 
-STATUS_FILE = "/home/raalab/ASCEND/mission_status.json"   # choose any path
+_PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+STATUS_FILE = os.path.join(_PROJECT_ROOT, "mission_status.json")
 
 def update_dashboard_status(status, length=None, width=None):
     data = {

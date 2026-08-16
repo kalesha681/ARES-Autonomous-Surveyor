@@ -72,9 +72,9 @@ camera:
 drone:
   # MAVLink connection string
   mavlink_connection: "udp://0.0.0.0:14550"
-  # Drone agent script path (relative to drone agent working dir)
-  start_script_path: "/home/raalab/ASCEND/temp.sh"
-  start_script_workdir: "/home/raalab/ASCEND"
+  # Drone agent script path (resolved relative to the project root at runtime)
+  start_script_path: "./temp.sh"
+  start_script_workdir: "."
 
 # System II (base station) specific
 base_station:
