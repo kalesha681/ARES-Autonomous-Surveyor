@@ -13,13 +13,18 @@ class ThreadingHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
 from pathlib import Path
 from urllib.parse import urlparse
 
+# Add project root to path for config module
+import sys
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
+from utils.config import get as cfg_get
+
 WORKDIR = Path(__file__).resolve().parent
 
 STATE = {
     'armed': False
 }
 
-PING_IP = "10.42.0.50"
+PING_IP = cfg_get('network', 'ping_ip', '10.42.0.50')
 SHM_DIR = Path(os.environ.get("ASCEND_SHM", "/dev/shm/ascend_data"))
 BITRATE_FILE = SHM_DIR / "bitrate.txt"
 DRONE_STATUS_FILE = WORKDIR / "drone_status.txt"

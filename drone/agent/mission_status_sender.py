@@ -26,7 +26,8 @@ def load_status(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", default="mission_status.json")
-    parser.add_argument("--host", default="10.42.0.1")
+    parser.add_argument("--host", default="10.42.0.1",
+                        help="Base station IP (default: USB-tethered hotspot)")
     parser.add_argument("--port", type=int, default=5001)
     parser.add_argument("--interval", type=float, default=0.5)
     parser.add_argument("--send-only-on-change", action="store_true", default=True)

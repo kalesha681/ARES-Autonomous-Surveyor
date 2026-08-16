@@ -8,7 +8,7 @@ if [ ! -f "$STATUS_FILE" ] && [ -f "$PROJECT_ROOT/drone/agent/mission_status.jso
     STATUS_FILE="$PROJECT_ROOT/drone/agent/mission_status.json"
 fi
 
-BASE_STATION_IP="10.42.0.1"
+BASE_STATION_IP="${ARES_BASE_STATION_IP:-10.42.0.1}"
 PORT="8000"
 
 echo "[*] Base Station IP: $BASE_STATION_IP"

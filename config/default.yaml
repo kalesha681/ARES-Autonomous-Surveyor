@@ -2,13 +2,17 @@
 # This file is version-controlled. For local overrides, create config/local.yaml
 
 network:
+  # Default IP addresses for the USB-tethered Wi-Fi hotspot link.
+  # Override in config/local.yaml for your deployment network.
+  drone_ip: "10.42.0.50"
+  base_station_ip: "10.42.0.1"
   # TP-Link failsafe settings
   wifi_interface: "wlan0"
   tp_link_ssid: ""  # set to your TP-Link's exact SSID (e.g., "TP-Link_Drone") to verify association
   wifi_check_timeout_s: 1.5
   network_check_interval_s: 2.0
   network_failsafe_grace_s: 40.0
-  # ping IP for connection monitoring (used in base station)
+  # ping IP for connection monitoring (uses drone_ip above)
   ping_ip: "10.42.0.50"
 
 flight:
