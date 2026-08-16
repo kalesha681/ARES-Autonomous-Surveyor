@@ -1,9 +1,17 @@
 #!/bin/bash
+# activate_drone.sh — SSH into the drone and start the mission script.
+#
+# Required environment variables (set these before running, or in config/local.yaml):
+#   DRONE_USER       — SSH username on the drone   (default: "drone")
+#   DRONE_IP         — drone IP address             (default: "10.42.0.50")
+#   DRONE_PASSWORD   — SSH password                 (REQUIRED — never commit this)
+#   DRONE_SCRIPT_PATH — path to the mission script on the drone
+#                       (default: "~/ARES/drone/mission/start_mission.py")
 
-DRONE_USER="raalab"         
-DRONE_IP="10.42.0.50"      
-DRONE_PASSWORD="raalab@123"
-DRONE_SCRIPT_PATH="/home/raalab/boundary/start_mission.py" 
+DRONE_USER="${DRONE_USER:-drone}"
+DRONE_IP="${DRONE_IP:-10.42.0.50}"
+DRONE_PASSWORD="${DRONE_PASSWORD:?Set DRONE_PASSWORD before running this script}"
+DRONE_SCRIPT_PATH="${DRONE_SCRIPT_PATH:-~/ARES/drone/mission/start_mission.py}"
 
 echo "Connecting to Drone ($DRONE_USER@$DRONE_IP)..."
 
