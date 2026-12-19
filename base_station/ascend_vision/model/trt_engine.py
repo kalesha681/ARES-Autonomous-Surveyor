@@ -42,7 +42,7 @@ class DINOv2FPNEngine:
 
     def infer(self, input_tensor: np.ndarray) -> Dict[str, np.ndarray]:
         # MUST hold the contiguous array in a local variable so it doesn't get garbage 
-        # collected before the asynchronous cuda memcpy finishes!
+        # collected before the asynchronous cuda memcpy finish!
         batch_tensor = np.ascontiguousarray(np.expand_dims(input_tensor, axis=0))
         self._allocate_memory(batch_tensor.shape)
         
